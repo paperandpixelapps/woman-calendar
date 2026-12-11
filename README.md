@@ -7,7 +7,7 @@ on the phone.
 
 [Русская версия](README.ru.md)
 
-- Package: `com.ya.womancalendar`, version 1.4 (versionCode 5)
+- Package: `com.ya.womancalendar`, version 1.5 (versionCode 6)
 - Android 8.0+ (minSdk 26), targetSdk 34
 - Languages: Russian, English, German, French (switchable in Settings)
 - Permissions: none at all
