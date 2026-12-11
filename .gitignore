@@ -1,0 +1,16 @@
+# Signing secrets — never commit these
+release.keystore
+keystore.properties
+*.keystore
+*.jks
+
+# Build output
+build/
+*.apk
+*.aab
+
+# Local / editor files
+local.properties
+.idea/
+*.iml
+.DS_Store
