@@ -82,10 +82,9 @@ public class MainActivity extends Activity {
     private static final String[][] MONTHS_ABBR = I18n.MONTHS_ABBR;
     private int lang = 1;
 
-    // Donation link (Ko-fi / PayPal / Buy Me a Coffee). Empty until Yarik
-    // provides his link: the button then shows a "link coming soon" dialog
-    // instead of opening a wrong page. Fill in the real URL to activate.
-    private static final String DONATION_URL = "";
+    // Donation link: Paper & Pixel on Ko-fi (registered 2026-12-14).
+    // Tapping the support button opens this page in the browser.
+    private static final String DONATION_URL = "https://ko-fi.com/paperandpixelapps";
 
     private String tr(String ru, String en, String de, String fr) {
         switch (lang) {
@@ -1355,7 +1354,7 @@ public class MainActivity extends Activity {
         settingsCardTitle(aboutCard, tr("О приложении", "About", "Über die App", "À propos"));
         TextView aboutText = new TextView(this);
         aboutText.setText(tr("Женский календарь", "Woman Calendar", "Frauenkalender",
-                        "Calendrier féminin") + "  •  1.6.4\n" + tr(
+                        "Calendrier féminin") + "  •  1.6.5\n" + tr(
                 "Данные остаются на вашем телефоне. Без рекламы, аккаунтов и интернета.",
                 "Data stays on your phone. No ads, no accounts, no internet.",
                 "Daten bleiben auf Ihrem Telefon. Keine Werbung, keine Konten, kein Internet.",

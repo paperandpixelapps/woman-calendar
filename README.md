@@ -7,7 +7,7 @@ on the phone.
 
 [Русская версия](README.ru.md)
 
-- Package: `com.ya.womancalendar`, version 1.6.4 (versionCode 11)
+- Package: `com.ya.womancalendar`, version 1.6.5 (versionCode 12)
 - Android 8.0+ (minSdk 26), targetSdk 34
 - Languages: Russian, English, German, French, Spanish, Portuguese, Italian,
   Turkish, Polish, Dutch, Ukrainian (device language by default, English
@@ -42,8 +42,9 @@ on the phone.
   Long notes are truncated with "…" in the calendar info bar and on Home;
   the full text stays intact in the note editor.
 - Settings is a full tab page: language, backup export/import,
-  an optional "treat the author to a coffee" support button
-  (link set via `DONATION_URL` in `MainActivity.java`), and About.
+  an optional "treat the author to a coffee" support button that opens
+  the Paper & Pixel Ko-fi page (https://ko-fi.com/paperandpixelapps)
+  in the browser, and About.
 
 ## Installing the APK
 
