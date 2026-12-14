@@ -490,13 +490,11 @@ public class MainActivity extends Activity {
             if (next != null && next.isAfter(today)) {
                 sb.append(tr("Осталось (дней): ", "Days left: ", "Verbleibende Tage: ", "Jours restants : "))
                   .append(ChronoUnit.DAYS.between(today, next));
-                sb.append(tr(". Ожидаемое начало: ", ". Expected start: ", ". Erwarteter Beginn: ", ". Début prévu : "))
-                  .append(fmt(next))
-                  .append(tr(" (приблизительно)", " (approximate)", " (ungefähr)", " (environ)"));
+                sb.append("\n").append(tr("Ожидаемое начало: ", "Expected start: ", "Erwarteter Beginn: ", "Début prévu : "))
+                  .append(fmt(next));
             } else if (next != null) {
                 sb.append(tr("По прогнозу начало: ", "Forecast start: ", "Prognostizierter Beginn: ", "Début prévu : "))
-                  .append(fmt(next))
-                  .append(tr(" (приблизительно)", " (approximate)", " (ungefähr)", " (environ)"));
+                  .append(fmt(next));
             } else {
                 sb.append(tr("Последнее начало: ", "Last start: ", "Letzter Beginn: ", "Dernier début : "))
                   .append(fmt(CycleLogic.lastPeriodStart(marked)));
@@ -1357,7 +1355,7 @@ public class MainActivity extends Activity {
         settingsCardTitle(aboutCard, tr("О приложении", "About", "Über die App", "À propos"));
         TextView aboutText = new TextView(this);
         aboutText.setText(tr("Женский календарь", "Woman Calendar", "Frauenkalender",
-                        "Calendrier féminin") + "  •  1.6.3\n" + tr(
+                        "Calendrier féminin") + "  •  1.6.4\n" + tr(
                 "Данные остаются на вашем телефоне. Без рекламы, аккаунтов и интернета.",
                 "Data stays on your phone. No ads, no accounts, no internet.",
                 "Daten bleiben auf Ihrem Telefon. Keine Werbung, keine Konten, kein Internet.",

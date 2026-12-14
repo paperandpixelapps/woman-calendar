@@ -83,14 +83,9 @@ public final class I18n {
                 "Позначте перший і останній день місячних у календарі — тут з'являться день циклу та прогноз.");
         put("Days left: ", "Días restantes: ", "Dias restantes: ", "Giorni rimanenti: ",
                 "Kalan gün: ", "Pozostało dni: ", "Dagen over: ", "Залишилося днів: ");
-        put(". Expected start: ", ". Inicio previsto: ", ". Início previsto: ",
-                ". Inizio previsto: ", ". Beklenen başlangıç: ", ". Przewidywany początek: ",
-                ". Verwachte start: ", ". Очікуваний початок: ");
         put("Expected start: ", "Inicio previsto: ", "Início previsto: ",
                 "Inizio previsto: ", "Beklenen başlangıç: ", "Przewidywany początek: ",
                 "Verwachte start: ", "Очікуваний початок: ");
-        put(" (approximate)", " (aproximado)", " (aproximado)", " (circa)",
-                " (yaklaşık)", " (w przybliżeniu)", " (ongeveer)", " (приблизно)");
         put("Forecast start: ", "Inicio previsto: ", "Início previsto: ", "Inizio previsto: ",
                 "Tahmini başlangıç: ", "Przewidywany początek: ", "Voorspelde start: ",
                 "Прогнозний початок: ");
@@ -198,14 +193,14 @@ public final class I18n {
         put("Woman Calendar", "Calendario femenino", "Calendário feminino",
                 "Calendario femminile", "Kadın Takvimi", "Kalendarz kobiecy",
                 "Vrouwenkalender", "Жіночий календар");
-        put("Version 1.6.3. Data is stored only on the phone and in the Google backup if it is enabled. No ads, no accounts, no internet.",
-                "Versión 1.6.3. Los datos se guardan solo en el teléfono y en la copia de seguridad de Google, si está activada. Sin anuncios, sin cuentas, sin internet.",
-                "Versão 1.6.3. Os dados ficam apenas no telefone e na cópia de segurança do Google, se estiver ativada. Sem anúncios, sem contas, sem internet.",
-                "Versione 1.6.3. I dati sono conservati solo sul telefono e nel backup Google, se attivo. Niente pubblicità, niente account, niente internet.",
-                "Sürüm 1.6.3. Veriler yalnızca telefonda ve etkinse Google yedeğinde saklanır. Reklam yok, hesap yok, internet yok.",
-                "Wersja 1.6.3. Dane są przechowywane tylko w telefonie i w kopii zapasowej Google, jeśli jest włączona. Bez reklam, kont i internetu.",
-                "Versie 1.6.3. Gegevens worden alleen op de telefoon bewaard en in de Google-back-up als die is ingeschakeld. Geen advertenties, geen accounts, geen internet.",
-                "Версія 1.6.3. Дані зберігаються лише на телефоні та в резервній копії Google, якщо вона ввімкнена. Без реклами, акаунтів та інтернету.");
+        put("Version 1.6.4. Data is stored only on the phone and in the Google backup if it is enabled. No ads, no accounts, no internet.",
+                "Versión 1.6.4. Los datos se guardan solo en el teléfono y en la copia de seguridad de Google, si está activada. Sin anuncios, sin cuentas, sin internet.",
+                "Versão 1.6.4. Os dados ficam apenas no telefone e na cópia de segurança do Google, se estiver ativada. Sem anúncios, sem contas, sem internet.",
+                "Versione 1.6.4. I dati sono conservati solo sul telefono e nel backup Google, se attivo. Niente pubblicità, niente account, niente internet.",
+                "Sürüm 1.6.4. Veriler yalnızca telefonda ve etkinse Google yedeğinde saklanır. Reklam yok, hesap yok, internet yok.",
+                "Wersja 1.6.4. Dane są przechowywane tylko w telefonie i w kopii zapasowej Google, jeśli jest włączona. Bez reklam, kont i internetu.",
+                "Versie 1.6.4. Gegevens worden alleen op de telefoon bewaard en in de Google-back-up als die is ingeschakeld. Geen advertenties, geen accounts, geen internet.",
+                "Версія 1.6.4. Дані зберігаються лише на телефоні та в резервній копії Google, якщо вона ввімкнена. Без реклами, акаунтів та інтернету.");
         put("OK", "Entendido", "OK", "OK", "Tamam", "OK", "OK", "Зрозуміло");
         put("Could not read saved data", "No se pudieron leer los datos guardados",
                 "Não foi possível ler os dados guardados", "Impossibile leggere i dati salvati",
