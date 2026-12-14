@@ -70,45 +70,31 @@ public class MainActivity extends Activity {
     private static final int INK = Color.parseColor("#2B2B2B");
     private static final int GREY = Color.parseColor("#8A7A80");
 
-    // Languages: 0 = Russian, 1 = English, 2 = German, 3 = French.
-    private static final String[] LANG_CODES = {"ru", "en", "de", "fr"};
-    private static final String[] LANG_NAMES = {"Русский", "English", "Deutsch", "Français"};
+    // Languages live in I18n (11 languages). tr() takes ru/en/de/fr inline;
+    // other languages are looked up by the English string.
+    private static final String[] LANG_CODES = I18n.LANG_CODES;
+    private static final String[] LANG_NAMES = I18n.LANG_NAMES;
+    private static final String[][] MONTHS = I18n.MONTHS;
+    private static final String[][] MONTHS_GEN = I18n.MONTHS_GEN;
+    private static final String[][] WEEKDAYS = I18n.WEEKDAYS;
+    private static final String[][] WEEKDAYS_FULL = I18n.WEEKDAYS_FULL;
+    private static final String[][] MONTHS_ABBR = I18n.MONTHS_ABBR;
     private int lang = 1;
+
+    // Donation link (Ko-fi / PayPal / Buy Me a Coffee). Empty until Yarik
+    // provides his link: the button then shows a "link coming soon" dialog
+    // instead of opening a wrong page. Fill in the real URL to activate.
+    private static final String DONATION_URL = "";
 
     private String tr(String ru, String en, String de, String fr) {
         switch (lang) {
             case 0: return ru;
             case 2: return de;
             case 3: return fr;
-            default: return en;
+            case 1: return en;
+            default: return I18n.extra(lang, en);
         }
     }
-
-    private static final String[][] MONTHS = {
-            {"Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"},
-            {"January","February","March","April","May","June","July","August","September","October","November","December"},
-            {"Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"},
-            {"Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"}};
-    private static final String[][] MONTHS_GEN = {
-            {"января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"},
-            {"January","February","March","April","May","June","July","August","September","October","November","December"},
-            {"Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"},
-            {"janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"}};
-    private static final String[][] WEEKDAYS = {
-            {"Пн","Вт","Ср","Чт","Пт","Сб","Вс"},
-            {"Mon","Tue","Wed","Thu","Fri","Sat","Sun"},
-            {"Mo","Di","Mi","Do","Fr","Sa","So"},
-            {"lun.","mar.","mer.","jeu.","ven.","sam.","dim."}};
-    private static final String[][] WEEKDAYS_FULL = {
-            {"понедельник","вторник","среда","четверг","пятница","суббота","воскресенье"},
-            {"Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"},
-            {"Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"},
-            {"lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"}};
-    private static final String[][] MONTHS_ABBR = {
-            {"янв.","фев.","мар.","апр.","мая","июн.","июл.","авг.","сен.","окт.","ноя.","дек."},
-            {"Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"},
-            {"Jan.","Feb.","März","Apr.","Mai","Juni","Juli","Aug.","Sep.","Okt.","Nov.","Dez."},
-            {"janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."}};
 
     private final TreeSet<LocalDate> marked = new TreeSet<>();
     private final TreeMap<LocalDate, String> notes = new TreeMap<>();
@@ -121,9 +107,10 @@ public class MainActivity extends Activity {
     private List<LocalDate> combinedStarts = new ArrayList<>();
     private LocalDate firstActualStart = null;
 
-    private int currentTab = 1; // 0 = Home, 1 = Calendar; opens on calendar
+    private int currentTab = 1; // 0 = Home, 1 = Calendar, 2 = Settings; opens on calendar
     private LinearLayout calendarScreen;
     private ScrollView homeScreen;
+    private ScrollView settingsScreen;
     private TextView homeDate;
     private TextView homeNoteText;
     private TextView homeStats;
@@ -160,18 +147,11 @@ public class MainActivity extends Activity {
     }
 
     private void loadLanguage() {
+        // First install: device language if supported, else English.
+        // A manually saved choice always overrides the device language.
         SharedPreferences prefs = getSharedPreferences("settings", MODE_PRIVATE);
-        String saved = prefs.getString("language", null);
-        if (saved != null) {
-            for (int i = 0; i < LANG_CODES.length; i++) {
-                if (LANG_CODES[i].equals(saved)) { lang = i; return; }
-            }
-        }
-        String sys = Locale.getDefault().getLanguage();
-        lang = 1; // English fallback
-        for (int i = 0; i < LANG_CODES.length; i++) {
-            if (LANG_CODES[i].equals(sys)) { lang = i; break; }
-        }
+        lang = I18n.resolveLanguage(prefs.getString("language", null),
+                Locale.getDefault().getLanguage());
     }
 
     private void setLanguage(int newLang) {
@@ -238,6 +218,9 @@ public class MainActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         homeScreen = buildHomeScreen();
         screens.addView(homeScreen, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        settingsScreen = buildSettingsScreen();
+        screens.addView(settingsScreen, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
         // Pink band: segmented Years | Months, then weekday row
@@ -316,7 +299,7 @@ public class MainActivity extends Activity {
         nav.setPadding(dp(4), dp(6), dp(4), dp(8));
         nav.addView(navItem("⌂", tr("Главная", "Home", "Start", "Accueil"), v -> showTab(0)));
         nav.addView(navItem("▦", tr("Календарь", "Calendar", "Kalender", "Calendrier"), v -> showTab(1)));
-        nav.addView(navItem("⚙", tr("Настройки", "Settings", "Einstellungen", "Paramètres"), v -> showSettings()));
+        nav.addView(navItem("⚙", tr("Настройки", "Settings", "Einstellungen", "Paramètres"), v -> showTab(2)));
         root.addView(nav);
 
         setContentView(root);
@@ -400,6 +383,9 @@ public class MainActivity extends Activity {
         if (homeScreen != null) homeScreen.setVisibility(tab == 0 ? View.VISIBLE : View.GONE);
         if (calendarScreen != null) {
             calendarScreen.setVisibility(tab == 1 ? View.VISIBLE : View.GONE);
+        }
+        if (settingsScreen != null) {
+            settingsScreen.setVisibility(tab == 2 ? View.VISIBLE : View.GONE);
         }
         refreshNav();
         if (tab == 0) refreshHome();
@@ -717,7 +703,9 @@ public class MainActivity extends Activity {
         String month = MONTHS_GEN[lang][d.getMonthValue() - 1];
         switch (lang) {
             case 1: return month + " " + d.getDayOfMonth() + ", " + d.getYear();
-            case 2: return d.getDayOfMonth() + ". " + month + " " + d.getYear();
+            case 2: case 9: return d.getDayOfMonth() + ". " + month + " " + d.getYear();
+            case 4: return d.getDayOfMonth() + " de " + month + " de " + d.getYear();
+            case 5: return d.getDayOfMonth() + " de " + month + " de " + d.getYear();
             default: return d.getDayOfMonth() + " " + month + " " + d.getYear();
         }
     }
@@ -727,19 +715,14 @@ public class MainActivity extends Activity {
         String month = MONTHS_ABBR[lang][d.getMonthValue() - 1];
         switch (lang) {
             case 1: return weekday + ", " + month + " " + d.getDayOfMonth() + ", " + d.getYear();
-            case 2: return weekday + ", " + d.getDayOfMonth() + ". " + month + " " + d.getYear();
-            case 3: return weekday + " " + d.getDayOfMonth() + " " + month + " " + d.getYear();
+            case 2: case 9: return weekday + ", " + d.getDayOfMonth() + ". " + month + " " + d.getYear();
+            case 7: return d.getDayOfMonth() + " " + month + " " + d.getYear() + " " + weekday;
             default: return weekday + " " + d.getDayOfMonth() + " " + month + " " + d.getYear();
         }
     }
 
     private String cycleDayPhrase(long cd) {
-        switch (lang) {
-            case 0: return cd + "-й день цикла";
-            case 2: return "Zyklustag " + cd;
-            case 3: return "jour " + cd + " du cycle";
-            default: return "cycle day " + cd;
-        }
+        return String.format(Locale.ROOT, I18n.CYCLE_DAY_PHRASE[lang], cd);
     }
 
     private void updateInfo() {
@@ -1131,11 +1114,56 @@ public class MainActivity extends Activity {
                 canvas.drawText("(" + cd + ")", tx + w + dpf(2), ty - dpf(7), textPaint);
             }
             if (notes.containsKey(date)) {
-                textPaint.setTextSize(dpf(15));
-                textPaint.setColor(Color.parseColor("#8E44AD"));
-                textPaint.setTextAlign(Paint.Align.RIGHT);
-                canvas.drawText("❀", x + cellW() - dpf(5), y + cellH() - dpf(6), textPaint);
+                drawNoteIcon(canvas, x + cellW() - dpf(6), y + cellH() - dpf(6));
             }
+        }
+
+        /**
+         * Note marker: a small notepad page with ruled lines and a folded
+         * corner, drawn in code (no emoji). White page + dark outline keeps
+         * it legible on white, forecast-hatched and red period cells alike.
+         * (right, bottom) is the icon's bottom-right corner.
+         */
+        private void drawNoteIcon(Canvas canvas, float right, float bottom) {
+            float w = dpf(17), h = dpf(20);
+            float left = right - w, top = bottom - h;
+            float fold = dpf(5);
+            Path page = new Path();
+            page.moveTo(left, top);
+            page.lineTo(right - fold, top);
+            page.lineTo(right, top + fold);
+            page.lineTo(right, bottom);
+            page.lineTo(left, bottom);
+            page.close();
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.WHITE);
+            canvas.drawPath(page, paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(dpf(1.6f));
+            paint.setColor(Color.parseColor("#7A4A5E"));
+            canvas.drawPath(page, paint);
+            // Folded corner
+            Path corner = new Path();
+            corner.moveTo(right - fold, top);
+            corner.lineTo(right - fold, top + fold);
+            corner.lineTo(right, top + fold);
+            corner.close();
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.parseColor("#F5C6D3"));
+            canvas.drawPath(corner, paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(dpf(1.2f));
+            paint.setColor(Color.parseColor("#7A4A5E"));
+            canvas.drawPath(corner, paint);
+            // Ruled lines = handwriting
+            paint.setStrokeWidth(dpf(1.6f));
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setColor(SEGMENT_ACTIVE);
+            float lx1 = left + dpf(3.5f), lx2 = right - dpf(3.5f);
+            canvas.drawLine(lx1, top + dpf(8), lx2, top + dpf(8), paint);
+            canvas.drawLine(lx1, top + dpf(12), lx2, top + dpf(12), paint);
+            canvas.drawLine(lx1, top + dpf(16), left + w * 0.62f, top + dpf(16), paint);
+            paint.setStrokeCap(Paint.Cap.BUTT);
         }
     }
 
@@ -1152,12 +1180,13 @@ public class MainActivity extends Activity {
                 if (len > 14) {
                     LocalDate start = pendingStart;
                     new AlertDialog.Builder(this)
-                            .setTitle(tr("Отметить " + len + " дней?", "Mark " + len + " days?",
-                                    len + " Tage markieren?", "Marquer " + len + " jours ?"))
-                            .setMessage(tr("С " + fmt(start) + " по " + fmt(date) + " — это длинный период. Отметить все эти дни?",
-                                    "From " + fmt(start) + " to " + fmt(date) + " is a long period. Mark all these days?",
-                                    "Von " + fmt(start) + " bis " + fmt(date) + " ist eine lange Periode. Alle diese Tage markieren?",
-                                    "Du " + fmt(start) + " au " + fmt(date) + ", c'est une longue période. Marquer tous ces jours ?"))
+                            .setTitle(String.format(Locale.ROOT, tr("Отметить %d дней?", "Mark %d days?",
+                                    "%d Tage markieren?", "Marquer %d jours ?"), len))
+                            .setMessage(String.format(Locale.ROOT, tr("С %s по %s — это длинный период. Отметить все эти дни?",
+                                    "From %s to %s is a long period. Mark all these days?",
+                                    "Von %s bis %s ist eine lange Periode. Alle diese Tage markieren?",
+                                    "Du %s au %s, c'est une longue période. Marquer tous ces jours ?"),
+                                    fmt(start), fmt(date)))
                             .setPositiveButton(tr("Отметить", "Mark", "Markieren", "Marquer"), (d, w) -> {
                                 TreeSet<LocalDate> merged =
                                         CycleLogic.withRange(marked, start, date);
@@ -1187,10 +1216,11 @@ public class MainActivity extends Activity {
             LocalDate[] block = CycleLogic.blockContaining(marked, date);
             new AlertDialog.Builder(this)
                     .setTitle(tr("Удалить отметку?", "Delete marking?", "Markierung löschen?", "Supprimer le marquage ?"))
-                    .setMessage(tr("Период с " + fmt(block[0]) + " по " + fmt(block[1]) + " будет удалён целиком.",
-                            "The period from " + fmt(block[0]) + " to " + fmt(block[1]) + " will be deleted entirely.",
-                            "Die Periode von " + fmt(block[0]) + " bis " + fmt(block[1]) + " wird vollständig gelöscht.",
-                            "La période du " + fmt(block[0]) + " au " + fmt(block[1]) + " sera entièrement supprimée."))
+                    .setMessage(String.format(Locale.ROOT, tr("Период с %s по %s будет удалён целиком.",
+                            "The period from %s to %s will be deleted entirely.",
+                            "Die Periode von %s bis %s wird vollständig gelöscht.",
+                            "La période du %s au %s sera entièrement supprimée."),
+                            fmt(block[0]), fmt(block[1])))
                     .setPositiveButton(tr("Удалить", "Delete", "Löschen", "Supprimer"), (d, w) -> {
                         for (LocalDate x = block[0]; !x.isAfter(block[1]); x = x.plusDays(1)) {
                             marked.remove(x);
@@ -1239,34 +1269,211 @@ public class MainActivity extends Activity {
                 .show();
     }
 
-    private void showSettings() {
-        String[] items = {
+    // ---------- Settings tab (full page, same style as Home/Calendar) ----------
+    private ScrollView buildSettingsScreen() {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(CAL_BG);
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(dp(16), dp(18), dp(16), dp(28));
+        scroll.addView(body);
+
+        TextView heading = new TextView(this);
+        heading.setText(tr("Настройки", "Settings", "Einstellungen", "Paramètres"));
+        heading.setTextColor(INK);
+        heading.setTextSize(28);
+        heading.setTypeface(Typeface.DEFAULT_BOLD);
+        heading.setPadding(dp(4), 0, dp(4), dp(14));
+        body.addView(heading);
+
+        // Language card
+        LinearLayout langCard = settingsCard(body);
+        settingsCardTitle(langCard, tr("Язык", "Language", "Sprache", "Langue"));
+        settingsRow(langCard, "Aa",
+                tr("Язык", "Language", "Sprache", "Langue"),
+                tr("Язык интерфейса", "Interface language", "Sprache der Oberfläche",
+                        "Langue de l'interface"),
+                LANG_NAMES[lang] + "  ›", v -> showLanguagePicker());
+
+        // Backup card
+        LinearLayout backupCard = settingsCard(body);
+        settingsCardTitle(backupCard, tr("Резервная копия", "Backup", "Sicherung", "Sauvegarde"));
+        settingsRow(backupCard, "⇪",
                 tr("Экспорт копии (в Google Drive и др.)", "Export backup (Google Drive etc.)",
-                        "Sicherung exportieren (Google Drive u. a.)", "Exporter la sauvegarde (Google Drive, etc.)"),
-                tr("Импорт копии", "Import backup", "Sicherung importieren", "Importer une sauvegarde"),
+                        "Sicherung exportieren (Google Drive u. a.)",
+                        "Exporter la sauvegarde (Google Drive, etc.)"),
+                tr("Сохранить копию отметок и заметок в файл",
+                        "Save a copy of your marks and notes to a file",
+                        "Eine Kopie der Markierungen und Notizen in einer Datei speichern",
+                        "Enregistrer une copie des marques et des notes dans un fichier"),
+                "›", v -> startExport());
+        settingsDivider(backupCard);
+        settingsRow(backupCard, "⇩",
+                tr("Импорт копии", "Import backup", "Sicherung importieren",
+                        "Importer une sauvegarde"),
+                tr("Восстановить отметки и заметки из файла копии",
+                        "Restore marks and notes from a backup file",
+                        "Markierungen und Notizen aus einer Sicherungsdatei wiederherstellen",
+                        "Restaurer les marques et les notes depuis un fichier de sauvegarde"),
+                "›", v -> startImport());
+        settingsDivider(backupCard);
+        settingsRow(backupCard, "✎",
                 tr("Заметка к выбранному дню", "Note for selected day",
                         "Notiz zum ausgewählten Tag", "Note du jour sélectionné"),
-                tr("Язык", "Language", "Sprache", "Langue") + ": " + LANG_NAMES[lang],
-                tr("О приложении", "About", "Über die App", "À propos")};
-        new AlertDialog.Builder(this)
-                .setTitle(tr("Настройки", "Settings", "Einstellungen", "Paramètres"))
-                .setItems(items, (d, which) -> {
-                    if (which == 0) startExport();
-                    else if (which == 1) startImport();
-                    else if (which == 2) editNote(selected);
-                    else if (which == 3) showLanguagePicker();
-                    else new AlertDialog.Builder(this)
-                            .setTitle(tr("Женский календарь", "Woman Calendar",
-                                    "Frauenkalender", "Calendrier féminin"))
-                            .setMessage(tr(
-                                    "Версия 1.5. Данные хранятся только на телефоне и в резервной копии Google, если она включена. Без рекламы, аккаунтов и интернета.",
-                                    "Version 1.5. Data is stored only on the phone and in the Google backup if it is enabled. No ads, no accounts, no internet.",
-                                    "Version 1.5. Daten werden nur auf dem Telefon und in der Google-Sicherung gespeichert, falls diese aktiviert ist. Keine Werbung, keine Konten, kein Internet.",
-                                    "Version 1.5. Les données sont conservées uniquement sur le téléphone et dans la sauvegarde Google si elle est activée. Sans publicité, sans compte, sans internet."))
-                            .setPositiveButton(tr("Понятно", "OK", "OK", "OK"), null)
-                            .show();
-                })
-                .show();
+                fmt(selected), "›", v -> editNote(selected));
+
+        // Support / donation card
+        LinearLayout supportCard = settingsCard(body);
+        settingsCardTitle(supportCard, tr("Поддержать автора", "Support the author",
+                "Autor unterstützen", "Soutenir l'auteur"));
+        TextView supportText = new TextView(this);
+        supportText.setText(tr(
+                "Понравилось приложение? Угостите автора чашкой кофе",
+                "Enjoying the app? Treat the author to a cup of coffee",
+                "Gefällt Ihnen die App? Laden Sie den Autor auf einen Kaffee ein",
+                "L'application vous plaît ? Offrez un café à l'auteur"));
+        supportText.setTextColor(INK);
+        supportText.setTextSize(16);
+        supportText.setPadding(dp(16), dp(2), dp(16), dp(12));
+        supportCard.addView(supportText);
+        TextView coffeeBtn = new TextView(this);
+        coffeeBtn.setText("♡  " + tr("Угостить кофе", "Treat to a coffee",
+                "Auf einen Kaffee einladen", "Offrir un café"));
+        coffeeBtn.setTextColor(Color.WHITE);
+        coffeeBtn.setTextSize(17);
+        coffeeBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        coffeeBtn.setGravity(Gravity.CENTER);
+        coffeeBtn.setPadding(dp(16), dp(14), dp(16), dp(14));
+        coffeeBtn.setBackground(roundedBg(SEGMENT_ACTIVE, 0, dp(24)));
+        LinearLayout.LayoutParams coffeeLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        coffeeLp.setMargins(dp(16), 0, dp(16), dp(16));
+        coffeeBtn.setLayoutParams(coffeeLp);
+        coffeeBtn.setOnClickListener(v -> onDonate());
+        supportCard.addView(coffeeBtn);
+
+        // About card
+        LinearLayout aboutCard = settingsCard(body);
+        settingsCardTitle(aboutCard, tr("О приложении", "About", "Über die App", "À propos"));
+        TextView aboutText = new TextView(this);
+        aboutText.setText(tr("Женский календарь", "Woman Calendar", "Frauenkalender",
+                        "Calendrier féminin") + "  •  1.6\n" + tr(
+                "Данные остаются на вашем телефоне. Без рекламы, аккаунтов и интернета.",
+                "Data stays on your phone. No ads, no accounts, no internet.",
+                "Daten bleiben auf Ihrem Telefon. Keine Werbung, keine Konten, kein Internet.",
+                "Les données restent sur votre téléphone. Sans publicité, sans compte, sans internet."));
+        aboutText.setTextColor(GREY);
+        aboutText.setTextSize(15);
+        aboutText.setPadding(dp(16), dp(2), dp(16), dp(16));
+        aboutCard.addView(aboutText);
+
+        return scroll;
+    }
+
+    private LinearLayout settingsCard(LinearLayout body) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(roundedBg(Color.WHITE, 0, dp(22)));
+        card.setElevation(dp(2));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, 0, 0, dp(16));
+        card.setLayoutParams(lp);
+        card.setPadding(0, dp(14), 0, dp(6));
+        body.addView(card);
+        return card;
+    }
+
+    private void settingsCardTitle(LinearLayout card, String text) {
+        TextView t = new TextView(this);
+        t.setText(text.toUpperCase(Locale.ROOT));
+        t.setTextColor(CYCLE_NUM);
+        t.setTextSize(13);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setLetterSpacing(0.08f);
+        t.setPadding(dp(16), 0, dp(16), dp(8));
+        card.addView(t);
+    }
+
+    private void settingsRow(LinearLayout card, String icon, String title,
+                             String subtitle, String trailing,
+                             View.OnClickListener listener) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(16), dp(10), dp(16), dp(10));
+        TextView iconView = new TextView(this);
+        iconView.setText(icon);
+        iconView.setTextColor(SEGMENT_ACTIVE);
+        iconView.setTextSize(20);
+        iconView.setTypeface(Typeface.DEFAULT_BOLD);
+        iconView.setGravity(Gravity.CENTER);
+        GradientDrawable iconBg = new GradientDrawable();
+        iconBg.setShape(GradientDrawable.OVAL);
+        iconBg.setColor(Color.parseColor("#FDE7EE"));
+        iconView.setBackground(iconBg);
+        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(44), dp(44));
+        iconLp.setMargins(0, 0, dp(14), 0);
+        iconView.setLayoutParams(iconLp);
+        row.addView(iconView);
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setLayoutParams(new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        TextView titleView = new TextView(this);
+        titleView.setText(title);
+        titleView.setTextColor(INK);
+        titleView.setTextSize(17);
+        texts.addView(titleView);
+        if (subtitle != null && !subtitle.isEmpty()) {
+            TextView subView = new TextView(this);
+            subView.setText(subtitle);
+            subView.setTextColor(GREY);
+            subView.setTextSize(14);
+            subView.setPadding(0, dp(2), 0, 0);
+            texts.addView(subView);
+        }
+        row.addView(texts);
+        TextView trailingView = new TextView(this);
+        trailingView.setText(trailing);
+        trailingView.setTextColor(GREY);
+        trailingView.setTextSize(16);
+        row.addView(trailingView);
+        row.setOnClickListener(listener);
+        card.addView(row);
+    }
+
+    private void settingsDivider(LinearLayout card) {
+        View divider = new View(this);
+        divider.setBackgroundColor(Color.parseColor("#F3DCE4"));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(1));
+        lp.setMargins(dp(74), 0, dp(16), 0);
+        divider.setLayoutParams(lp);
+        card.addView(divider);
+    }
+
+    private void onDonate() {
+        if (DONATION_URL == null || DONATION_URL.isEmpty()) {
+            new AlertDialog.Builder(this)
+                    .setTitle(tr("Поддержать автора", "Support the author",
+                            "Autor unterstützen", "Soutenir l'auteur"))
+                    .setMessage(tr(
+                            "Ссылка скоро появится. Спасибо, что хотите поддержать приложение!",
+                            "The link will appear soon. Thank you for wanting to support the app!",
+                            "Der Link erscheint bald. Vielen Dank, dass Sie die App unterstützen möchten!",
+                            "Le lien apparaîtra bientôt. Merci de vouloir soutenir l'application !"))
+                    .setPositiveButton(tr("Понятно", "OK", "OK", "OK"), null)
+                    .show();
+            return;
+        }
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(DONATION_URL)));
+        } catch (Exception e) {
+            Toast.makeText(this, tr("Не удалось открыть ссылку", "Could not open the link",
+                    "Link konnte nicht geöffnet werden", "Impossible d'ouvrir le lien"),
+                    Toast.LENGTH_LONG).show();
+        }
     }
 
     private void showLanguagePicker() {
@@ -1408,10 +1615,11 @@ public class MainActivity extends Activity {
                 int count = days.length();
                 new AlertDialog.Builder(this)
                         .setTitle(tr("Импорт копии", "Import backup", "Sicherung importieren", "Importer une sauvegarde"))
-                        .setMessage(tr("В файле отмечено дней: " + count + ". Объединить с текущими данными или заменить их полностью?",
-                                "The file contains " + count + " marked days. Merge with current data or replace it completely?",
-                                "Die Datei enthält " + count + " markierte Tage. Mit den aktuellen Daten zusammenführen oder sie vollständig ersetzen?",
-                                "Le fichier contient " + count + " jours marqués. Fusionner avec les données actuelles ou les remplacer entièrement ?"))
+                        .setMessage(String.format(Locale.ROOT, tr("В файле отмечено дней: %d. Объединить с текущими данными или заменить их полностью?",
+                                "The file contains %d marked days. Merge with current data or replace it completely?",
+                                "Die Datei enthält %d markierte Tage. Mit den aktuellen Daten zusammenführen oder sie vollständig ersetzen?",
+                                "Le fichier contient %d jours marqués. Fusionner avec les données actuelles ou les remplacer entièrement ?"),
+                                count))
                         .setPositiveButton(tr("Объединить", "Merge", "Zusammenführen", "Fusionner"), (d, w) -> importJson(parsed, true))
                         .setNeutralButton(tr("Заменить всё", "Replace all", "Alles ersetzen", "Tout remplacer"), (d, w) -> importJson(parsed, false))
                         .setNegativeButton(tr("Отмена", "Cancel", "Abbrechen", "Annuler"), null)

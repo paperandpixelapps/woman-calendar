@@ -7,9 +7,11 @@ on the phone.
 
 [Русская версия](README.ru.md)
 
-- Package: `com.ya.womancalendar`, version 1.5 (versionCode 6)
+- Package: `com.ya.womancalendar`, version 1.6 (versionCode 7)
 - Android 8.0+ (minSdk 26), targetSdk 34
-- Languages: Russian, English, German, French (switchable in Settings)
+- Languages: Russian, English, German, French, Spanish, Portuguese, Italian,
+  Turkish, Polish, Dutch, Ukrainian (device language by default, English
+  fallback, switchable in Settings)
 - Permissions: none at all
 
 <!-- Screenshots: add home and calendar screenshots here. -->
@@ -36,8 +38,10 @@ on the phone.
   calculation, and not a fertility/contraception tool.
 - The info bar shows days left until the expected next start.
 - "Years" is a year overview; tapping a month opens it in the scroll.
-- Long-press a day to add a short note (a small flower marks noted days).
-- Settings: backup export/import, note for the selected day, language.
+- Long-press a day to add a short note (a small notepad icon marks noted days).
+- Settings is a full tab page: language, backup export/import, note for the
+  selected day, an optional "treat the author to a coffee" support button
+  (link set via `DONATION_URL` in `MainActivity.java`), and About.
 
 ## Installing the APK
 
@@ -102,8 +106,10 @@ Unit tests for the pure cycle logic (no Android dependencies) live in
 `test/CycleLogicTest.java` and run on a plain JVM:
 
 ```bash
-javac -d /tmp/wc-test src/com/ya/womancalendar/CycleLogic.java test/CycleLogicTest.java
+javac -d /tmp/wc-test src/com/ya/womancalendar/CycleLogic.java \
+  src/com/ya/womancalendar/I18n.java test/CycleLogicTest.java test/I18nTest.java
 java -cp /tmp/wc-test CycleLogicTest
+java -cp /tmp/wc-test I18nTest
 ```
 
 ## Licence
