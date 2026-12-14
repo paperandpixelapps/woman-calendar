@@ -4,7 +4,7 @@
 среднее по циклу и приблизительную дату следующего начала. Без рекламы, без
 интернета, без аккаунтов. Все данные хранятся только на телефоне.
 
-- Пакет: `com.ya.womancalendar`, версия 1.6 (versionCode 7)
+- Пакет: `com.ya.womancalendar`, версия 1.6.1 (versionCode 8)
 - Android 8.0 и новее (minSdk 26), targetSdk 34
 - Готовый APK: `~/workspace/your_files/woman-calendar/woman-calendar.apk`
 

@@ -1316,11 +1316,6 @@ public class MainActivity extends Activity {
                         "Markierungen und Notizen aus einer Sicherungsdatei wiederherstellen",
                         "Restaurer les marques et les notes depuis un fichier de sauvegarde"),
                 "›", v -> startImport());
-        settingsDivider(backupCard);
-        settingsRow(backupCard, "✎",
-                tr("Заметка к выбранному дню", "Note for selected day",
-                        "Notiz zum ausgewählten Tag", "Note du jour sélectionné"),
-                fmt(selected), "›", v -> editNote(selected));
 
         // Support / donation card
         LinearLayout supportCard = settingsCard(body);
@@ -1357,7 +1352,7 @@ public class MainActivity extends Activity {
         settingsCardTitle(aboutCard, tr("О приложении", "About", "Über die App", "À propos"));
         TextView aboutText = new TextView(this);
         aboutText.setText(tr("Женский календарь", "Woman Calendar", "Frauenkalender",
-                        "Calendrier féminin") + "  •  1.6\n" + tr(
+                        "Calendrier féminin") + "  •  1.6.1\n" + tr(
                 "Данные остаются на вашем телефоне. Без рекламы, аккаунтов и интернета.",
                 "Data stays on your phone. No ads, no accounts, no internet.",
                 "Daten bleiben auf Ihrem Telefon. Keine Werbung, keine Konten, kein Internet.",
