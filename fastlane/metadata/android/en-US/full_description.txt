@@ -1,0 +1,11 @@
+Woman Calendar is a small period calendar for Android. It was made for one person who wanted to mark the days of her period and see when the next one is likely to start, without ads, accounts or extra screens. That is still all it does.
+
+Tap the first day of a period, then the last day, and the days in between are marked for you. The calendar shows the cycle day next to each date and shades the expected days of the next period. The home screen shows where you are in the current cycle as a ring of dots, with a note for today if you want one. Long-press any day to add a note to it.
+
+Everything stays on your phone. The app asks for no permissions, has no internet access, no ads, no analytics and no account to sign up for. You can export your data to a file whenever you like, for example to your own cloud storage, and import it again on a new phone.
+
+The forecast is a rough estimate based on your recent cycles. It is not a medical device and should not be used for contraception or fertility planning.
+
+The app speaks Russian, English, German, French, Spanish, Portuguese, Italian, Turkish, Polish, Dutch and Ukrainian. It follows your phone's language on first start, and you can change it in Settings.
+
+If the app is useful to you, there is a button in Settings to treat the author to a coffee. It is entirely optional and nothing in the app depends on it.

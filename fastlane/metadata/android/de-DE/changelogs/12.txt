@@ -1,0 +1,1 @@
+Erste öffentliche Version. Periodentage markieren, Zyklustag und ungefähre Vorhersage des nächsten Beginns. Notizen, Export und Import der Sicherung, 11 Sprachen, keine Berechtigungen und kein Internetzugang.

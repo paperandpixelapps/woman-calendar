@@ -1,15 +1,46 @@
 #!/bin/bash
 # Build woman-calendar.apk without Gradle: javac -> d8 -> aapt2 -> zipalign -> apksigner
+#
+# Environment:
+#   ANDROID_HOME / ANDROID_SDK_ROOT  Android SDK root (platforms/android-34,
+#                                    build-tools/34.0.0). Falls back to the
+#                                    local toolchain layout if unset.
+#   JAVA_HOME                        JDK 17. Falls back to `java` on PATH.
+#   OUT_APK                          Output path (default ./woman-calendar.apk,
+#                                    or the local your_files path when the
+#                                    local toolchain layout is used).
+#   UNSIGNED=1                       Stop before signing and write the aligned
+#                                    unsigned APK to OUT_APK (F-Droid signs
+#                                    the APK it builds itself).
 set -euo pipefail
 cd "$(dirname "$0")"
 
 TOOLCHAIN="${TOOLCHAIN:-$HOME/workspace/android-toolchain}"
-export JAVA_HOME="${JAVA_HOME:-$TOOLCHAIN/jdk-17.0.21.1+2}"
-ANDROID_JAR="$TOOLCHAIN/sdk/platforms/android-34/android.jar"
-BT="$TOOLCHAIN/sdk/build-tools/34.0.0"
-export PATH="$JAVA_HOME/bin:$PATH"
+SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$TOOLCHAIN/sdk}}"
+if [ -z "${JAVA_HOME:-}" ] && [ -d "$TOOLCHAIN/jdk-17.0.21.1+2" ]; then
+  JAVA_HOME="$TOOLCHAIN/jdk-17.0.21.1+2"
+fi
+if [ -n "${JAVA_HOME:-}" ]; then
+  export JAVA_HOME
+  export PATH="$JAVA_HOME/bin:$PATH"
+fi
+ANDROID_JAR="$SDK/platforms/android-34/android.jar"
+BT="$SDK/build-tools/34.0.0"
+for p in "$ANDROID_JAR" "$BT/aapt2" "$BT/d8" "$BT/zipalign" "$BT/apksigner"; do
+  if [ ! -e "$p" ]; then
+    echo "Missing: $p" >&2
+    echo "Set ANDROID_HOME to an SDK with platform android-34 and build-tools 34.0.0" >&2
+    exit 1
+  fi
+done
 
-OUT_APK="${OUT_APK:-$HOME/workspace/your_files/woman-calendar/woman-calendar.apk}"
+if [ -z "${OUT_APK:-}" ]; then
+  if [ "$SDK" = "$TOOLCHAIN/sdk" ]; then
+    OUT_APK="$HOME/workspace/your_files/woman-calendar/woman-calendar.apk"
+  else
+    OUT_APK="$PWD/woman-calendar.apk"
+  fi
+fi
 mkdir -p build/classes build/dex "$(dirname "$OUT_APK")"
 
 if [ ! -f res/mipmap-mdpi/ic_launcher.png ]; then
@@ -35,6 +66,13 @@ echo "== package =="
 cp build/unsigned.apk build/with-dex.apk
 (cd build/dex && zip -q ../with-dex.apk classes.dex)
 "$BT/zipalign" -f 4 build/with-dex.apk build/aligned.apk
+
+if [ "${UNSIGNED:-}" = "1" ]; then
+  cp build/aligned.apk "$OUT_APK"
+  echo "Unsigned APK: $OUT_APK"
+  ls -lh "$OUT_APK"
+  exit 0
+fi
 
 echo "== sign =="
 if [ -f keystore.properties ] && [ -f release.keystore ]; then

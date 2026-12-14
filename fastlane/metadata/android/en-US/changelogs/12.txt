@@ -1,0 +1,1 @@
+First public release. Mark period days, see the cycle day and a rough forecast of the next start. Notes, backup export and import, 11 languages, no permissions and no internet access.
