@@ -195,14 +195,14 @@ public final class I18n {
         put("Woman Calendar", "Calendario femenino", "Calendário feminino",
                 "Calendario femminile", "Kadın Takvimi", "Kalendarz kobiecy",
                 "Vrouwenkalender", "Жіночий календар");
-        put("Version 1.6.1. Data is stored only on the phone and in the Google backup if it is enabled. No ads, no accounts, no internet.",
-                "Versión 1.6.1. Los datos se guardan solo en el teléfono y en la copia de seguridad de Google, si está activada. Sin anuncios, sin cuentas, sin internet.",
-                "Versão 1.6.1. Os dados ficam apenas no telefone e na cópia de segurança do Google, se estiver ativada. Sem anúncios, sem contas, sem internet.",
-                "Versione 1.6.1. I dati sono conservati solo sul telefono e nel backup Google, se attivo. Niente pubblicità, niente account, niente internet.",
-                "Sürüm 1.6.1. Veriler yalnızca telefonda ve etkinse Google yedeğinde saklanır. Reklam yok, hesap yok, internet yok.",
-                "Wersja 1.6.1. Dane są przechowywane tylko w telefonie i w kopii zapasowej Google, jeśli jest włączona. Bez reklam, kont i internetu.",
-                "Versie 1.6.1. Gegevens worden alleen op de telefoon bewaard en in de Google-back-up als die is ingeschakeld. Geen advertenties, geen accounts, geen internet.",
-                "Версія 1.6.1. Дані зберігаються лише на телефоні та в резервній копії Google, якщо вона ввімкнена. Без реклами, акаунтів та інтернету.");
+        put("Version 1.6.2. Data is stored only on the phone and in the Google backup if it is enabled. No ads, no accounts, no internet.",
+                "Versión 1.6.2. Los datos se guardan solo en el teléfono y en la copia de seguridad de Google, si está activada. Sin anuncios, sin cuentas, sin internet.",
+                "Versão 1.6.2. Os dados ficam apenas no telefone e na cópia de segurança do Google, se estiver ativada. Sem anúncios, sem contas, sem internet.",
+                "Versione 1.6.2. I dati sono conservati solo sul telefono e nel backup Google, se attivo. Niente pubblicità, niente account, niente internet.",
+                "Sürüm 1.6.2. Veriler yalnızca telefonda ve etkinse Google yedeğinde saklanır. Reklam yok, hesap yok, internet yok.",
+                "Wersja 1.6.2. Dane są przechowywane tylko w telefonie i w kopii zapasowej Google, jeśli jest włączona. Bez reklam, kont i internetu.",
+                "Versie 1.6.2. Gegevens worden alleen op de telefoon bewaard en in de Google-back-up als die is ingeschakeld. Geen advertenties, geen accounts, geen internet.",
+                "Версія 1.6.2. Дані зберігаються лише на телефоні та в резервній копії Google, якщо вона ввімкнена. Без реклами, акаунтів та інтернету.");
         put("OK", "Entendido", "OK", "OK", "Tamam", "OK", "OK", "Зрозуміло");
         put("Could not read saved data", "No se pudieron leer los datos guardados",
                 "Não foi possível ler os dados guardados", "Impossibile leggere i dati salvati",

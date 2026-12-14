@@ -16,6 +16,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.VelocityTracker;
@@ -438,6 +439,7 @@ public class MainActivity extends Activity {
         homeNoteText = new TextView(this);
         homeNoteText.setTextSize(17);
         homeNoteText.setMaxLines(2);
+        homeNoteText.setEllipsize(TextUtils.TruncateAt.END);
         homeNoteText.setLayoutParams(new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         noteBar.addView(homeNoteText);
@@ -764,7 +766,10 @@ public class MainActivity extends Activity {
             sb.append("\n").append(fmt(selected));
             if (cd > 0) sb.append(" — ").append(cycleDayPhrase(cd));
             String note = notes.get(selected);
-            if (note != null && !note.isEmpty()) sb.append(" • ").append(note);
+            // Preview only: a long note is truncated with "…" so it cannot
+            // flood the info bar; the full text stays in the note editor.
+            if (note != null && !note.isEmpty())
+                sb.append(" • ").append(NotePreview.preview(note));
         }
         infoText.setText(sb.toString());
     }
@@ -1352,7 +1357,7 @@ public class MainActivity extends Activity {
         settingsCardTitle(aboutCard, tr("О приложении", "About", "Über die App", "À propos"));
         TextView aboutText = new TextView(this);
         aboutText.setText(tr("Женский календарь", "Woman Calendar", "Frauenkalender",
-                        "Calendrier féminin") + "  •  1.6.1\n" + tr(
+                        "Calendrier féminin") + "  •  1.6.2\n" + tr(
                 "Данные остаются на вашем телефоне. Без рекламы, аккаунтов и интернета.",
                 "Data stays on your phone. No ads, no accounts, no internet.",
                 "Daten bleiben auf Ihrem Telefon. Keine Werbung, keine Konten, kein Internet.",
