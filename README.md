@@ -5,8 +5,6 @@ see the current cycle day and a rough forecast of the next start — nothing
 more. No ads, no accounts, no internet access, no analytics. All data stays
 on the phone.
 
-[Русская версия](README.ru.md)
-
 - Package: `com.ya.womancalendar`, version 1.6.5 (versionCode 12)
 - Android 8.0+ (minSdk 26), targetSdk 34
 - Languages: Russian, English, German, French, Spanish, Portuguese, Italian,
