@@ -82,9 +82,9 @@ public class MainActivity extends Activity {
     private static final String[][] MONTHS_ABBR = I18n.MONTHS_ABBR;
     private int lang = 1;
 
-    // Donation link: Paper & Pixel on Ko-fi (registered 2026-12-14).
-    // Tapping the support button opens this page in the browser.
-    private static final String DONATION_URL = "https://ko-fi.com/paperandpixelapps";
+    // Donation link comes from BuildFlags: set in the GitHub/F-Droid
+    // build, empty in store builds (STORE=1), where the card is hidden.
+    private static final String DONATION_URL = BuildFlags.DONATION_URL;
 
     private String tr(String ru, String en, String de, String fr) {
         switch (lang) {
@@ -1319,7 +1319,8 @@ public class MainActivity extends Activity {
                         "Restaurer les marques et les notes depuis un fichier de sauvegarde"),
                 "›", v -> startImport());
 
-        // Support / donation card
+        // Support / donation card (hidden in store builds)
+        if (DONATION_URL != null && !DONATION_URL.isEmpty()) {
         LinearLayout supportCard = settingsCard(body);
         settingsCardTitle(supportCard, tr("Поддержать автора", "Support the author",
                 "Autor unterstützen", "Soutenir l'auteur"));
@@ -1348,6 +1349,7 @@ public class MainActivity extends Activity {
         coffeeBtn.setLayoutParams(coffeeLp);
         coffeeBtn.setOnClickListener(v -> onDonate());
         supportCard.addView(coffeeBtn);
+        }
 
         // About card
         LinearLayout aboutCard = settingsCard(body);
