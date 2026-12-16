@@ -8,10 +8,10 @@ package com.ya.womancalendar;
  *
  * Store builds (AppGallery, Google Play, ...) must not link to external
  * payments, so build.sh with STORE=1 compiles a generated copy of this
- * class with DONATION_URL empty, and the support card is hidden entirely.
+ * class with SUPPORT_URL empty, and the support card is hidden entirely.
  */
 final class BuildFlags {
-    static final String DONATION_URL = "https://ko-fi.com/paperandpixelapps";
+    static final String SUPPORT_URL = "https://ko-fi.com/paperandpixelapps";
 
     private BuildFlags() {}
 }

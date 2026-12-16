@@ -7,18 +7,21 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Insets;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.MotionEvent;
+import android.view.WindowInsets;
 import android.view.VelocityTracker;
 import android.view.View;
 import android.view.ViewConfiguration;
@@ -82,9 +85,9 @@ public class MainActivity extends Activity {
     private static final String[][] MONTHS_ABBR = I18n.MONTHS_ABBR;
     private int lang = 1;
 
-    // Donation link comes from BuildFlags: set in the GitHub/F-Droid
+    // Support link comes from BuildFlags: set in the GitHub/F-Droid
     // build, empty in store builds (STORE=1), where the card is hidden.
-    private static final String DONATION_URL = BuildFlags.DONATION_URL;
+    private static final String SUPPORT_URL = BuildFlags.SUPPORT_URL;
 
     private String tr(String ru, String en, String de, String fr) {
         switch (lang) {
@@ -140,7 +143,9 @@ public class MainActivity extends Activity {
         }
         loadLanguage();
         loadData();
-        getWindow().setStatusBarColor(HEADER_BG);
+        // Deprecated and a no-op under enforced edge-to-edge (API 35+),
+        // where the header background shows through instead.
+        if (Build.VERSION.SDK_INT < 35) getWindow().setStatusBarColor(HEADER_BG);
         buildUi();
         refresh();
         calendarView.post(() -> calendarView.scrollToToday(false));
@@ -303,8 +308,33 @@ public class MainActivity extends Activity {
         root.addView(nav);
 
         setContentView(root);
+        applySystemBarInsets(root, header, nav);
         setYearsMode(yearsMode);
         showTab(currentTab);
+    }
+
+    // Edge-to-edge is enforced for targetSdk 35+ on Android 15+ (no opt-out
+    // at 36): without this the header would draw under the status bar and
+    // the bottom nav under the gesture/navigation bar. On older Android the
+    // system already insets the content, so only pad on API 35+.
+    // The header keeps its pink background behind the status bar and the
+    // nav its light background behind the navigation bar.
+    private void applySystemBarInsets(LinearLayout root, LinearLayout header,
+                                      LinearLayout nav) {
+        if (Build.VERSION.SDK_INT < 35) return;
+        final int headerTop = header.getPaddingTop();
+        final int navBottom = nav.getPaddingBottom();
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsets.Type.systemBars()
+                    | WindowInsets.Type.displayCutout());
+            header.setPadding(header.getPaddingLeft(), headerTop + bars.top,
+                    header.getPaddingRight(), header.getPaddingBottom());
+            nav.setPadding(nav.getPaddingLeft(), nav.getPaddingTop(),
+                    nav.getPaddingRight(), navBottom + bars.bottom);
+            root.setPadding(bars.left, 0, bars.right, 0);
+            return WindowInsets.CONSUMED;
+        });
+        root.requestApplyInsets();
     }
 
     private TextView segmentButton(String text, View.OnClickListener listener) {
@@ -1319,8 +1349,8 @@ public class MainActivity extends Activity {
                         "Restaurer les marques et les notes depuis un fichier de sauvegarde"),
                 "›", v -> startImport());
 
-        // Support / donation card (hidden in store builds)
-        if (DONATION_URL != null && !DONATION_URL.isEmpty()) {
+        // Support card (hidden in store builds)
+        if (SUPPORT_URL != null && !SUPPORT_URL.isEmpty()) {
         LinearLayout supportCard = settingsCard(body);
         settingsCardTitle(supportCard, tr("Поддержать автора", "Support the author",
                 "Autor unterstützen", "Soutenir l'auteur"));
@@ -1347,7 +1377,7 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         coffeeLp.setMargins(dp(16), 0, dp(16), dp(16));
         coffeeBtn.setLayoutParams(coffeeLp);
-        coffeeBtn.setOnClickListener(v -> onDonate());
+        coffeeBtn.setOnClickListener(v -> onSupport());
         supportCard.addView(coffeeBtn);
         }
 
@@ -1356,7 +1386,7 @@ public class MainActivity extends Activity {
         settingsCardTitle(aboutCard, tr("О приложении", "About", "Über die App", "À propos"));
         TextView aboutText = new TextView(this);
         aboutText.setText(tr("Женский календарь", "Woman Calendar", "Frauenkalender",
-                        "Calendrier féminin") + "  •  1.6.5\n" + tr(
+                        "Calendrier féminin") + "  •  1.6.6\n" + tr(
                 "Данные остаются на вашем телефоне. Без рекламы, аккаунтов и интернета.",
                 "Data stays on your phone. No ads, no accounts, no internet.",
                 "Daten bleiben auf Ihrem Telefon. Keine Werbung, keine Konten, kein Internet.",
@@ -1452,8 +1482,8 @@ public class MainActivity extends Activity {
         card.addView(divider);
     }
 
-    private void onDonate() {
-        if (DONATION_URL == null || DONATION_URL.isEmpty()) {
+    private void onSupport() {
+        if (SUPPORT_URL == null || SUPPORT_URL.isEmpty()) {
             new AlertDialog.Builder(this)
                     .setTitle(tr("Поддержать автора", "Support the author",
                             "Autor unterstützen", "Soutenir l'auteur"))
@@ -1467,7 +1497,7 @@ public class MainActivity extends Activity {
             return;
         }
         try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(DONATION_URL)));
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(SUPPORT_URL)));
         } catch (Exception e) {
             Toast.makeText(this, tr("Не удалось открыть ссылку", "Could not open the link",
                     "Link konnte nicht geöffnet werden", "Impossible d'ouvrir le lien"),

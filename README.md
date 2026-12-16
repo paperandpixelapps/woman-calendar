@@ -5,8 +5,8 @@ see the current cycle day and a rough forecast of the next start — nothing
 more. No ads, no accounts, no internet access, no analytics. All data stays
 on the phone.
 
-- Package: `com.ya.womancalendar`, version 1.6.5 (versionCode 12)
-- Android 8.0+ (minSdk 26), targetSdk 34
+- Package: `com.ya.womancalendar`, version 1.6.6 (versionCode 13)
+- Android 8.0+ (minSdk 26), targetSdk 36
 - Languages: Russian, English, German, French, Spanish, Portuguese, Italian,
   Turkish, Polish, Dutch, Ukrainian (device language by default, English
   fallback, switchable in Settings)
@@ -82,9 +82,9 @@ yourself (Google Auto Backup / manual export).
 No Gradle: the app is plain Java with a hand-written UI, built with
 `javac` → `d8` → `aapt2` → `zipalign` → `apksigner`.
 
-You need JDK 17 and the Android SDK (platform android-34, build-tools
-34.0.0). Point `TOOLCHAIN` at a directory containing `jdk-17*` and
-`sdk/platforms/android-34` + `sdk/build-tools/34.0.0`, or set `JAVA_HOME`
+You need JDK 17 and the Android SDK (platform android-36, build-tools
+36.1.0). Point `TOOLCHAIN` at a directory containing `jdk-17*` and
+`sdk/platforms/android-36` + `sdk/build-tools/36.1.0`, or set `JAVA_HOME`
 and adjust the paths in `build.sh`. Then:
 
 ```bash
@@ -92,6 +92,11 @@ and adjust the paths in `build.sh`. Then:
 ```
 
 This produces `woman-calendar.apk` (path overridable via `OUT_APK`).
+
+`STORE=1 ./build.sh` builds the app-store variant without the support
+card and its external payment link. `./build-play-aab.sh` builds the
+signed Google Play AAB from that store variant (needs the official
+bundletool jar in the toolchain folder, or `BUNDLETOOL_JAR` set).
 
 ### Signing
 

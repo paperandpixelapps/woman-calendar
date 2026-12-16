@@ -1,0 +1,1 @@
+Aktualisiert für Android 16 (Target API 36) mit Edge-to-Edge-Korrekturen. Keine neuen Funktionen, weiterhin keine Berechtigungen, keine Werbung, kein Internetzugriff.

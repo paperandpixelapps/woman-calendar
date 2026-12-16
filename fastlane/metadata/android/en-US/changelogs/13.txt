@@ -1,0 +1,1 @@
+Updated for Android 16 (target API 36) with edge-to-edge layout fixes. No new features, still no permissions, no ads and no internet access.
