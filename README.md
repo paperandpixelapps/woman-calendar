@@ -5,7 +5,7 @@ see the current cycle day and a rough forecast of the next start — nothing
 more. No ads, no accounts, no internet access, no analytics. All data stays
 on the phone.
 
-- Package: `com.ya.womancalendar`, version 1.6.6 (versionCode 13)
+- Package: `com.ya.womancalendar`, version 1.6.9 (versionCode 16)
 - Android 8.0+ (minSdk 26), targetSdk 36
 - Languages: Russian, English, German, French, Spanish, Portuguese, Italian,
   Turkish, Polish, Dutch, Ukrainian (device language by default, English
@@ -39,7 +39,9 @@ on the phone.
 - Long-press a day to add a note (a small notepad icon marks noted days).
   Long notes are truncated with "…" in the calendar info bar and on Home;
   the full text stays intact in the note editor.
-- Settings is a full tab page: language, backup export/import,
+- Settings is a full tab page: theme (light, dark or following the
+  system, dark by default on phones in dark mode), language,
+  backup export/import,
   an optional "treat the author to a coffee" support button that opens
   the Paper & Pixel Ko-fi page (https://ko-fi.com/paperandpixelapps)
   in the browser, and About.

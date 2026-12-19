@@ -1,0 +1,1 @@
+Dark theme polish: calendar cells and cards are clearly separated from the floral background.

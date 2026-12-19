@@ -37,6 +37,7 @@ public class I18nTest {
         // Extra translations present and not English fallback for key strings
         String[] keys = {"Settings", "Calendar", "Home", "Treat to a coffee",
                 "Enjoying the app? Treat the author to a cup of coffee",
+                "Appearance", "Theme", "Light", "Dark", "System",
                 "The link will appear soon. Thank you for wanting to support the app!"};
         for (String key : keys) {
             for (int lang = 4; lang < 11; lang++) {

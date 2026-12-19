@@ -46,6 +46,11 @@ done
 if [ -z "${OUT_APK:-}" ]; then
   OUT_APK="$PWD/woman-calendar.apk"
 fi
+# Clean class/dex output every build: without this, orphan .class files
+# from older sources (e.g. a removed anonymous class) survive in
+# build/classes and get dexed into the APK referencing fields and
+# methods that no longer exist.
+rm -rf build/classes build/dex build/gen
 mkdir -p build/classes build/dex "$(dirname "$OUT_APK")"
 
 if [ ! -f res/mipmap-mdpi/ic_launcher.png ]; then

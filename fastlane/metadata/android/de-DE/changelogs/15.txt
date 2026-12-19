@@ -1,0 +1,1 @@
+Dunkles Design: hell, dunkel oder System, in den Einstellungen umschaltbar. Behebt einen Startabsturz in 1.6.7. Weiterhin keine Berechtigungen, keine Werbung, kein Internet.

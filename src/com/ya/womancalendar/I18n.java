@@ -193,14 +193,14 @@ public final class I18n {
         put("Woman Calendar", "Calendario femenino", "Calendário feminino",
                 "Calendario femminile", "Kadın Takvimi", "Kalendarz kobiecy",
                 "Vrouwenkalender", "Жіночий календар");
-        put("Version 1.6.6. Data is stored only on the phone and in the Google backup if it is enabled. No ads, no accounts, no internet.",
-                "Versión 1.6.6. Los datos se guardan solo en el teléfono y en la copia de seguridad de Google, si está activada. Sin anuncios, sin cuentas, sin internet.",
-                "Versão 1.6.6. Os dados ficam apenas no telefone e na cópia de segurança do Google, se estiver ativada. Sem anúncios, sem contas, sem internet.",
-                "Versione 1.6.6. I dati sono conservati solo sul telefono e nel backup Google, se attivo. Niente pubblicità, niente account, niente internet.",
-                "Sürüm 1.6.6. Veriler yalnızca telefonda ve etkinse Google yedeğinde saklanır. Reklam yok, hesap yok, internet yok.",
-                "Wersja 1.6.6. Dane są przechowywane tylko w telefonie i w kopii zapasowej Google, jeśli jest włączona. Bez reklam, kont i internetu.",
-                "Versie 1.6.6. Gegevens worden alleen op de telefoon bewaard en in de Google-back-up als die is ingeschakeld. Geen advertenties, geen accounts, geen internet.",
-                "Версія 1.6.6. Дані зберігаються лише на телефоні та в резервній копії Google, якщо вона ввімкнена. Без реклами, акаунтів та інтернету.");
+        put("Version 1.6.8. Data is stored only on the phone and in the Google backup if it is enabled. No ads, no accounts, no internet.",
+                "Versión 1.6.8. Los datos se guardan solo en el teléfono y en la copia de seguridad de Google, si está activada. Sin anuncios, sin cuentas, sin internet.",
+                "Versão 1.6.8. Os dados ficam apenas no telefone e na cópia de segurança do Google, se estiver ativada. Sem anúncios, sem contas, sem internet.",
+                "Versione 1.6.8. I dati sono conservati solo sul telefono e nel backup Google, se attivo. Niente pubblicità, niente account, niente internet.",
+                "Sürüm 1.6.8. Veriler yalnızca telefonda ve etkinse Google yedeğinde saklanır. Reklam yok, hesap yok, internet yok.",
+                "Wersja 1.6.8. Dane są przechowywane tylko w telefonie i w kopii zapasowej Google, jeśli jest włączona. Bez reklam, kont i internetu.",
+                "Versie 1.6.8. Gegevens worden alleen op de telefoon bewaard en in de Google-back-up als die is ingeschakeld. Geen advertenties, geen accounts, geen internet.",
+                "Версія 1.6.8. Дані зберігаються лише на телефоні та в резервній копії Google, якщо вона ввімкнена. Без реклами, акаунтів та інтернету.");
         put("OK", "Entendido", "OK", "OK", "Tamam", "OK", "OK", "Зрозуміло");
         put("Could not read saved data", "No se pudieron leer los datos guardados",
                 "Não foi possível ler os dados guardados", "Impossibile leggere i dati salvati",
@@ -294,6 +294,18 @@ public final class I18n {
                 "Não foi possível abrir a ligação", "Impossibile aprire il link",
                 "Bağlantı açılamadı", "Nie udało się otworzyć linku",
                 "Kon de link niet openen", "Не вдалося відкрити посилання");
+        // Theme (new in 1.6.7)
+        put("Appearance", "Apariencia", "Aparência", "Aspetto", "Görünüm",
+                "Wygląd", "Weergave", "Оформлення");
+        put("Theme", "Tema", "Tema", "Tema", "Tema", "Motyw", "Thema", "Тема");
+        put("Light, dark or system", "Claro, oscuro o del sistema",
+                "Claro, escuro ou do sistema", "Chiaro, scuro o di sistema",
+                "Açık, koyu veya sistem", "Jasny, ciemny lub systemowy",
+                "Licht, donker of systeem", "Світла, темна або системна");
+        put("Light", "Claro", "Claro", "Chiaro", "Açık", "Jasny", "Licht", "Світла");
+        put("Dark", "Oscuro", "Escuro", "Scuro", "Koyu", "Ciemny", "Donker", "Темна");
+        put("System", "Sistema", "Sistema", "Sistema", "Sistem", "Systemowy",
+                "Systeem", "Системна");
         put("Data stays on your phone. No ads, no accounts, no internet.",
                 "Los datos se quedan en tu teléfono. Sin anuncios, sin cuentas, sin internet.",
                 "Os dados ficam no seu telefone. Sem anúncios, sem contas, sem internet.",

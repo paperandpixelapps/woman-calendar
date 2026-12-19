@@ -1,0 +1,1 @@
+Dark theme: light, dark or following the system, switchable in Settings. Fixes a launch crash in 1.6.7. Still no permissions, no ads and no internet access.

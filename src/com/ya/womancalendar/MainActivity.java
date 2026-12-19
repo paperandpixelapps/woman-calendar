@@ -3,6 +3,7 @@ package com.ya.womancalendar;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Canvas;
@@ -59,20 +60,88 @@ public class MainActivity extends Activity {
     private static final int REQ_EXPORT = 1001;
     private static final int REQ_IMPORT = 1002;
 
-    // Palette sampled in spirit from the reference screenshot (own drawing, no assets).
-    private static final int HEADER_BG = Color.parseColor("#F9E3EA");
-    private static final int BAND = Color.parseColor("#EE8CA6");
-    private static final int SEGMENT_ACTIVE = Color.parseColor("#E75480");
-    private static final int CAL_BG = Color.parseColor("#F5C6D3");
-    private static final int FLOWER = Color.parseColor("#EFA9BE");
-    private static final int FIRST_DAY = Color.parseColor("#E85D4D");
-    private static final int PERIOD_DAY = Color.parseColor("#F2A18E");
-    private static final int HATCH = Color.parseColor("#D96A5F");
-    private static final int CYCLE_NUM = Color.parseColor("#C2436B");
-    private static final int INFO_BG = Color.parseColor("#F0A6BB");
-    private static final int NAV_BG = Color.parseColor("#FDEEF2");
-    private static final int INK = Color.parseColor("#2B2B2B");
-    private static final int GREY = Color.parseColor("#8A7A80");
+    // Palette sampled in spirit from the reference screenshot (own drawing,
+    // no assets). Fields rather than constants: applyPalette() fills them
+    // for the light or the dark theme before any view is built.
+    private int HEADER_BG, BAND, SEGMENT_ACTIVE, CAL_BG, FLOWER, FIRST_DAY,
+            PERIOD_DAY, HATCH, CYCLE_NUM, INFO_BG, NAV_BG, INK, GREY,
+            CARD, SURFACE, NOTE_BG, ICON_BG, DIVIDER, CELL_BG, CELL_BORDER, CELL_STROKE,
+            RING_GREY, RING_TODAY, CENTER_GREY, FORECAST_DOT, FORECAST_RING,
+            NOTE_PAGE, NOTE_OUTLINE, NOTE_FOLD;
+
+    // Theme: 0 = follow system (default), 1 = light, 2 = dark.
+    private int themeMode = 0;
+    private boolean darkTheme = false;
+
+    private void applyPalette() {
+        if (!darkTheme) {
+            HEADER_BG = Color.parseColor("#F9E3EA");
+            BAND = Color.parseColor("#EE8CA6");
+            SEGMENT_ACTIVE = Color.parseColor("#E75480");
+            CAL_BG = Color.parseColor("#F5C6D3");
+            FLOWER = Color.parseColor("#EFA9BE");
+            FIRST_DAY = Color.parseColor("#E85D4D");
+            PERIOD_DAY = Color.parseColor("#F2A18E");
+            HATCH = Color.parseColor("#D96A5F");
+            CYCLE_NUM = Color.parseColor("#C2436B");
+            INFO_BG = Color.parseColor("#F0A6BB");
+            NAV_BG = Color.parseColor("#FDEEF2");
+            INK = Color.parseColor("#2B2B2B");
+            GREY = Color.parseColor("#8A7A80");
+            CARD = Color.WHITE;
+            SURFACE = Color.WHITE;
+            NOTE_BG = Color.parseColor("#FDE7EE");
+            ICON_BG = Color.parseColor("#FDE7EE");
+            DIVIDER = Color.parseColor("#F3DCE4");
+            CELL_BG = Color.WHITE;
+            CELL_BORDER = Color.WHITE;
+            CELL_STROKE = Color.BLACK;
+            RING_GREY = Color.parseColor("#BDBDBD");
+            RING_TODAY = Color.parseColor("#757575");
+            CENTER_GREY = Color.parseColor("#9E9E9E");
+            FORECAST_DOT = Color.WHITE;
+            FORECAST_RING = Color.parseColor("#E8A0A8");
+            NOTE_PAGE = Color.WHITE;
+            NOTE_OUTLINE = Color.parseColor("#7A4A5E");
+            NOTE_FOLD = Color.parseColor("#F5C6D3");
+        } else {
+            // Same pink identity on a deep plum ground; period reds stay
+            // bright enough to read at a glance in the dark.
+            // Keep the floral decoration as a faint ground layer and lift
+            // every interactive surface well above it. In 1.6.8 the cells
+            // and petals had nearly the same plum value, so they visually
+            // merged wherever a flower passed behind the calendar grid.
+            HEADER_BG = Color.parseColor("#21161F");
+            BAND = Color.parseColor("#8A3A5C");
+            SEGMENT_ACTIVE = Color.parseColor("#E75480");
+            CAL_BG = Color.parseColor("#171017");
+            FLOWER = Color.parseColor("#2B1825");
+            FIRST_DAY = Color.parseColor("#E85D4D");
+            PERIOD_DAY = Color.parseColor("#C96A5A");
+            HATCH = Color.parseColor("#FF8A7A");
+            CYCLE_NUM = Color.parseColor("#FF9EBB");
+            INFO_BG = Color.parseColor("#7A3550");
+            NAV_BG = Color.parseColor("#21161F");
+            INK = Color.parseColor("#F6EAF0");
+            GREY = Color.parseColor("#C9AEBB");
+            CARD = Color.parseColor("#3A2C3A");
+            SURFACE = Color.parseColor("#171017");
+            NOTE_BG = Color.parseColor("#463345");
+            ICON_BG = Color.parseColor("#513A4D");
+            DIVIDER = Color.parseColor("#6B4B61");
+            CELL_BG = Color.parseColor("#41303F");
+            CELL_BORDER = Color.parseColor("#73536A");
+            CELL_STROKE = Color.parseColor("#F6EAF0");
+            RING_GREY = Color.parseColor("#7A6472");
+            RING_TODAY = Color.parseColor("#E8CBD9");
+            CENTER_GREY = Color.parseColor("#D8BCC8");
+            FORECAST_DOT = Color.parseColor("#41303F");
+            FORECAST_RING = Color.parseColor("#FF9EBB");
+            NOTE_PAGE = Color.parseColor("#F6EAF0");
+            NOTE_OUTLINE = Color.parseColor("#2B1B28");
+            NOTE_FOLD = Color.parseColor("#E8A0B8");
+        }
+    }
 
     // Languages live in I18n (11 languages). tr() takes ru/en/de/fr inline;
     // other languages are looked up by the English string.
@@ -142,6 +211,7 @@ public class MainActivity extends Activity {
             currentTab = saved.getInt("currentTab", 1);
         }
         loadLanguage();
+        loadTheme();
         loadData();
         // Deprecated and a no-op under enforced edge-to-edge (API 35+),
         // where the header background shows through instead.
@@ -169,6 +239,99 @@ public class MainActivity extends Activity {
         buildUi();
         refresh();
         if (currentTab == 1) calendarView.post(() -> calendarView.scrollToToday(false));
+    }
+
+    private void loadTheme() {
+        SharedPreferences prefs = getSharedPreferences("settings", MODE_PRIVATE);
+        String saved = prefs.getString("theme", "system");
+        themeMode = "light".equals(saved) ? 1 : "dark".equals(saved) ? 2 : 0;
+        resolveTheme();
+    }
+
+    /** Resolve themeMode against the system night mode and apply it. */
+    private void resolveTheme() {
+        boolean systemDark = (getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        darkTheme = themeMode == 2 || (themeMode == 0 && systemDark);
+        applyPalette();
+        // Dialogs and the note editor follow the same theme.
+        setTheme(darkTheme ? android.R.style.Theme_Material_NoActionBar
+                : android.R.style.Theme_Material_Light_NoActionBar);
+        // Do not touch WindowInsetsController here: resolveTheme() runs
+        // from loadTheme() in onCreate(), before setContentView(), when
+        // PhoneWindow has no decor view yet. On Android 11+ calling
+        // getWindow().getInsetsController() in that state throws an NPE
+        // inside PhoneWindow (the null check cannot help), which made
+        // 1.6.7 crash on launch. buildUi() applies the system-bar
+        // appearance right after setContentView() instead.
+    }
+
+    /** Light/dark system-bar icons. Call only after setContentView(). */
+    private void applySystemBarsAppearance() {
+        if (Build.VERSION.SDK_INT < 30) return;
+        if (getWindow().peekDecorView() == null) return;
+        android.view.WindowInsetsController c =
+                getWindow().getInsetsController();
+        if (c != null) {
+            int mask = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            c.setSystemBarsAppearance(darkTheme ? 0 : mask, mask);
+        }
+    }
+
+    private void setThemeMode(int mode) {
+        if (mode == themeMode) return;
+        themeMode = mode;
+        getSharedPreferences("settings", MODE_PRIVATE).edit()
+                .putString("theme", mode == 1 ? "light" : mode == 2 ? "dark" : "system")
+                .apply();
+        resolveTheme();
+        if (Build.VERSION.SDK_INT < 35) getWindow().setStatusBarColor(HEADER_BG);
+        navLabels.clear();
+        navIcons.clear();
+        buildUi();
+        refresh();
+        if (currentTab == 1) calendarView.post(() -> calendarView.scrollToToday(false));
+    }
+
+    private String themeName(int mode) {
+        switch (mode) {
+            case 1: return tr("Светлая", "Light", "Hell", "Clair");
+            case 2: return tr("Тёмная", "Dark", "Dunkel", "Sombre");
+            default: return tr("Системная", "System", "System", "Système");
+        }
+    }
+
+    private void showThemePicker() {
+        // Order shown: Light, Dark, System.
+        String[] names = {themeName(1), themeName(2), themeName(0)};
+        int checked = themeMode == 1 ? 0 : themeMode == 2 ? 1 : 2;
+        new AlertDialog.Builder(this)
+                .setTitle(tr("Тема", "Theme", "Design", "Thème"))
+                .setSingleChoiceItems(names, checked, (d, which) -> {
+                    d.dismiss();
+                    setThemeMode(which == 0 ? 1 : which == 1 ? 2 : 0);
+                })
+                .setNegativeButton(tr("Отмена", "Cancel", "Abbrechen", "Annuler"), null)
+                .show();
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        // System dark mode toggled while running: follow it live when the
+        // theme is set to System (uiMode is in configChanges).
+        if (themeMode != 0) return;
+        boolean wasDark = darkTheme;
+        resolveTheme();
+        if (wasDark != darkTheme) {
+            if (Build.VERSION.SDK_INT < 35) getWindow().setStatusBarColor(HEADER_BG);
+            navLabels.clear();
+            navIcons.clear();
+            buildUi();
+            refresh();
+            if (currentTab == 1) calendarView.post(() -> calendarView.scrollToToday(false));
+        }
     }
 
     @Override
@@ -206,7 +369,7 @@ public class MainActivity extends Activity {
         todayBtn.setTextSize(16);
         todayBtn.setTypeface(Typeface.DEFAULT_BOLD);
         todayBtn.setPadding(dp(14), dp(9), dp(14), dp(9));
-        todayBtn.setBackground(roundedBg(Color.WHITE, BAND, dp(20)));
+        todayBtn.setBackground(roundedBg(CARD, darkTheme ? CELL_BORDER : BAND, dp(20)));
         todayBtn.setOnClickListener(v -> goToday());
         header.addView(todayBtn);
         root.addView(header);
@@ -236,7 +399,7 @@ public class MainActivity extends Activity {
 
         LinearLayout segment = new LinearLayout(this);
         segment.setOrientation(LinearLayout.HORIZONTAL);
-        segment.setBackground(roundedBg(Color.WHITE, 0, dp(8)));
+        segment.setBackground(roundedBg(CARD, darkTheme ? CELL_BORDER : 0, dp(8)));
         LinearLayout.LayoutParams segLp = new LinearLayout.LayoutParams(dp(260),
                 LinearLayout.LayoutParams.WRAP_CONTENT);
         segLp.gravity = Gravity.CENTER_HORIZONTAL;
@@ -308,6 +471,7 @@ public class MainActivity extends Activity {
         root.addView(nav);
 
         setContentView(root);
+        applySystemBarsAppearance();
         applySystemBarInsets(root, header, nav);
         setYearsMode(yearsMode);
         showTab(currentTab);
@@ -433,7 +597,7 @@ public class MainActivity extends Activity {
     // ---------- Home screen ----------
     private ScrollView buildHomeScreen() {
         ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(Color.WHITE);
+        scroll.setBackgroundColor(SURFACE);
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(body);
@@ -459,7 +623,7 @@ public class MainActivity extends Activity {
         LinearLayout noteBar = new LinearLayout(this);
         noteBar.setOrientation(LinearLayout.HORIZONTAL);
         noteBar.setGravity(Gravity.CENTER_VERTICAL);
-        noteBar.setBackground(roundedBg(Color.parseColor("#FDE7EE"), 0, dp(26)));
+        noteBar.setBackground(roundedBg(NOTE_BG, darkTheme ? CELL_BORDER : 0, dp(26)));
         LinearLayout.LayoutParams noteLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         noteLp.setMargins(dp(14), dp(6), dp(14), dp(6));
@@ -575,7 +739,7 @@ public class MainActivity extends Activity {
             // Inner grey circle
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(dpf(5));
-            paint.setColor(Color.parseColor("#BDBDBD"));
+            paint.setColor(RING_GREY);
             canvas.drawCircle(cx, cy, innerR, paint);
 
             for (int i = 0; i < len; i++) {
@@ -594,7 +758,7 @@ public class MainActivity extends Activity {
                     Path clip = new Path();
                     clip.addCircle(x, y, dotR, Path.Direction.CW);
                     paint.setStyle(Paint.Style.FILL);
-                    paint.setColor(Color.WHITE);
+                    paint.setColor(FORECAST_DOT);
                     canvas.drawCircle(x, y, dotR, paint);
                     canvas.save();
                     canvas.clipPath(clip);
@@ -607,18 +771,18 @@ public class MainActivity extends Activity {
                     canvas.restore();
                     paint.setStyle(Paint.Style.STROKE);
                     paint.setStrokeWidth(dpf(1));
-                    paint.setColor(Color.parseColor("#E8A0A8"));
+                    paint.setColor(FORECAST_RING);
                     canvas.drawCircle(x, y, dotR, paint);
                 } else {
                     // Ordinary cycle day (past or future): grey dot.
                     paint.setStyle(Paint.Style.FILL);
-                    paint.setColor(Color.parseColor("#BDBDBD"));
+                    paint.setColor(RING_GREY);
                     canvas.drawCircle(x, y, dotR, paint);
                 }
                 if (isTodayDot) {
                     paint.setStyle(Paint.Style.STROKE);
                     paint.setStrokeWidth(dpf(2.5f));
-                    paint.setColor(Color.parseColor("#757575"));
+                    paint.setColor(RING_TODAY);
                     canvas.drawCircle(x, y, dotR + dpf(4), paint);
                     // Triangle marker on the inner circle pointing at today
                     float tx = cx + (float) (innerR * Math.cos(angle));
@@ -631,14 +795,14 @@ public class MainActivity extends Activity {
                     tri.lineTo(tx - px * dpf(9), ty - py * dpf(9));
                     tri.close();
                     paint.setStyle(Paint.Style.FILL);
-                    paint.setColor(Color.parseColor("#BDBDBD"));
+                    paint.setColor(RING_GREY);
                     canvas.drawPath(tri, paint);
                 }
             }
 
             // Center: cycle-day label + big number
             textPaint.setTextAlign(Paint.Align.CENTER);
-            textPaint.setColor(Color.parseColor("#9E9E9E"));
+            textPaint.setColor(CENTER_GREY);
             textPaint.setTypeface(Typeface.DEFAULT);
             textPaint.setTextSize(dpf(24));
             canvas.drawText(tr("День цикла", "Cycle day", "Zyklustag", "Jour du cycle"), cx, cy - dpf(52), textPaint);
@@ -683,7 +847,7 @@ public class MainActivity extends Activity {
                 card.setGravity(Gravity.CENTER);
                 card.setPadding(dp(6), dp(14), dp(6), dp(14));
                 boolean isCurrent = ym.equals(YearMonth.now());
-                card.setBackground(roundedBg(Color.WHITE, isCurrent ? Color.BLACK : 0, dp(14)));
+                card.setBackground(roundedBg(CARD, isCurrent ? CELL_STROKE : (darkTheme ? CELL_BORDER : 0), dp(14)));
                 GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
                 lp.width = 0;
                 lp.height = GridLayout.LayoutParams.WRAP_CONTENT;
@@ -1044,7 +1208,7 @@ public class MainActivity extends Activity {
         private void drawFlowers(Canvas canvas) {
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(FLOWER);
-            paint.setAlpha(110);
+            paint.setAlpha(darkTheme ? 58 : 110);
             drawFlower(canvas, getWidth() * 0.12f, getHeight() * 0.16f, getWidth() * 0.34f);
             drawFlower(canvas, getWidth() * 0.92f, getHeight() * 0.72f, getWidth() * 0.40f);
             drawFlower(canvas, getWidth() * 0.30f, getHeight() * 1.02f, getWidth() * 0.36f);
@@ -1101,11 +1265,29 @@ public class MainActivity extends Activity {
             boolean isForecast = !isMarked && !isPending && predicted.contains(date);
             Path path = cellPath(x, y);
 
+            if (darkTheme) {
+                // Soft offset shadow separates the raised cell from both
+                // the near-black ground and any petal behind it.
+                canvas.save();
+                canvas.translate(0, dpf(2));
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(Color.BLACK);
+                paint.setAlpha(105);
+                canvas.drawPath(path, paint);
+                paint.setAlpha(255);
+                canvas.restore();
+            }
             paint.setStyle(Paint.Style.FILL);
             if (isPending || isFirst) paint.setColor(FIRST_DAY);
             else if (isMarked) paint.setColor(PERIOD_DAY);
-            else paint.setColor(Color.WHITE);
+            else paint.setColor(CELL_BG);
             canvas.drawPath(path, paint);
+            if (darkTheme) {
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(dpf(1));
+                paint.setColor(CELL_BORDER);
+                canvas.drawPath(path, paint);
+            }
 
             if (isForecast) {
                 canvas.save();
@@ -1124,7 +1306,7 @@ public class MainActivity extends Activity {
             if (date.equals(selected) || date.equals(today) || isPending) {
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setStrokeWidth(dpf(2.5f));
-                paint.setColor(Color.BLACK);
+                paint.setColor(CELL_STROKE);
                 canvas.drawPath(path, paint);
             }
 
@@ -1132,7 +1314,7 @@ public class MainActivity extends Activity {
             textPaint.setTextAlign(Paint.Align.LEFT);
             textPaint.setTypeface(Typeface.DEFAULT_BOLD);
             textPaint.setTextSize(dpf(18));
-            textPaint.setColor(INK);
+            textPaint.setColor(darkTheme && (isMarked || isPending) ? Color.WHITE : INK);
             String dayText = String.valueOf(date.getDayOfMonth());
             float tx = x + dpf(7);
             float ty = y + dpf(24);
@@ -1168,11 +1350,11 @@ public class MainActivity extends Activity {
             page.lineTo(left, bottom);
             page.close();
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(Color.WHITE);
+            paint.setColor(NOTE_PAGE);
             canvas.drawPath(page, paint);
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(dpf(1.6f));
-            paint.setColor(Color.parseColor("#7A4A5E"));
+            paint.setColor(NOTE_OUTLINE);
             canvas.drawPath(page, paint);
             // Folded corner
             Path corner = new Path();
@@ -1181,11 +1363,11 @@ public class MainActivity extends Activity {
             corner.lineTo(right, top + fold);
             corner.close();
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(Color.parseColor("#F5C6D3"));
+            paint.setColor(NOTE_FOLD);
             canvas.drawPath(corner, paint);
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(dpf(1.2f));
-            paint.setColor(Color.parseColor("#7A4A5E"));
+            paint.setColor(NOTE_OUTLINE);
             canvas.drawPath(corner, paint);
             // Ruled lines = handwriting
             paint.setStrokeWidth(dpf(1.6f));
@@ -1318,6 +1500,15 @@ public class MainActivity extends Activity {
         heading.setPadding(dp(4), 0, dp(4), dp(14));
         body.addView(heading);
 
+        // Appearance card
+        LinearLayout themeCard = settingsCard(body);
+        settingsCardTitle(themeCard, tr("Оформление", "Appearance", "Erscheinungsbild", "Apparence"));
+        settingsRow(themeCard, "◐",
+                tr("Тема", "Theme", "Design", "Thème"),
+                tr("Светлая, тёмная или системная", "Light, dark or system",
+                        "Hell, dunkel oder System", "Clair, sombre ou système"),
+                themeName(themeMode) + "  ›", v -> showThemePicker());
+
         // Language card
         LinearLayout langCard = settingsCard(body);
         settingsCardTitle(langCard, tr("Язык", "Language", "Sprache", "Langue"));
@@ -1386,7 +1577,7 @@ public class MainActivity extends Activity {
         settingsCardTitle(aboutCard, tr("О приложении", "About", "Über die App", "À propos"));
         TextView aboutText = new TextView(this);
         aboutText.setText(tr("Женский календарь", "Woman Calendar", "Frauenkalender",
-                        "Calendrier féminin") + "  •  1.6.6\n" + tr(
+                        "Calendrier féminin") + "  •  1.6.9\n" + tr(
                 "Данные остаются на вашем телефоне. Без рекламы, аккаунтов и интернета.",
                 "Data stays on your phone. No ads, no accounts, no internet.",
                 "Daten bleiben auf Ihrem Telefon. Keine Werbung, keine Konten, kein Internet.",
@@ -1402,7 +1593,7 @@ public class MainActivity extends Activity {
     private LinearLayout settingsCard(LinearLayout body) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(roundedBg(Color.WHITE, 0, dp(22)));
+        card.setBackground(roundedBg(CARD, darkTheme ? CELL_BORDER : 0, dp(22)));
         card.setElevation(dp(2));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -1439,7 +1630,7 @@ public class MainActivity extends Activity {
         iconView.setGravity(Gravity.CENTER);
         GradientDrawable iconBg = new GradientDrawable();
         iconBg.setShape(GradientDrawable.OVAL);
-        iconBg.setColor(Color.parseColor("#FDE7EE"));
+        iconBg.setColor(ICON_BG);
         iconView.setBackground(iconBg);
         LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(44), dp(44));
         iconLp.setMargins(0, 0, dp(14), 0);
@@ -1474,7 +1665,7 @@ public class MainActivity extends Activity {
 
     private void settingsDivider(LinearLayout card) {
         View divider = new View(this);
-        divider.setBackgroundColor(Color.parseColor("#F3DCE4"));
+        divider.setBackgroundColor(DIVIDER);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(1));
         lp.setMargins(dp(74), 0, dp(16), 0);

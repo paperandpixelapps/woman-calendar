@@ -13,7 +13,7 @@
 #   KEYSTORE_FILE        Release keystore.
 #                        Both default to ./keystore.properties and
 #                        ./release.keystore in this folder (never committed).
-#   OUT_AAB              Output path (default ./woman-calendar-1.6.6-play.aab).
+#   OUT_AAB              Output path (default ./woman-calendar-1.6.9-play.aab).
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -24,7 +24,7 @@ ANDROID_JAR="$SDK/platforms/android-36/android.jar"
 BUNDLETOOL_JAR="${BUNDLETOOL_JAR:-$TOOLCHAIN/bundletool-all-1.18.3.jar}"
 KEYSTORE_PROPERTIES="${KEYSTORE_PROPERTIES:-$PWD/keystore.properties}"
 KEYSTORE_FILE="${KEYSTORE_FILE:-$PWD/release.keystore}"
-OUT_AAB="${OUT_AAB:-$PWD/woman-calendar-1.6.6-play.aab}"
+OUT_AAB="${OUT_AAB:-$PWD/woman-calendar-1.6.9-play.aab}"
 export TOOLCHAIN KEYSTORE_PROPERTIES KEYSTORE_FILE
 if [ -z "${JAVA_HOME:-}" ] && [ -d "$TOOLCHAIN/jdk-17.0.21.1+2" ]; then
   JAVA_HOME="$TOOLCHAIN/jdk-17.0.21.1+2"
